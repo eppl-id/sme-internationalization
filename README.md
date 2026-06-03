@@ -31,7 +31,7 @@ H1: R&D intensity is positively associated with firm performance.
 
 | Construct | Data Item(s) | Formula | Source |
 |---|---|---|---|
-| Return on Assets (RoA) | `NICON`, `AT` | `NICON / AT` | WRDS / Compustat |
+| Return on Assets (RoA) | `IB`, `AT` | `IB / AT` | WRDS / Compustat |
 
 ### Independent variable (X)
 
