@@ -1,0 +1,206 @@
+---
+title: "R&D Intensity and Firm Performance among EUR-Reporting Listed Firms"
+subtitle: "A Panel Data Analysis"
+author: Fabian Eppl | ExInt II | WU Vienna | SS 2026 |  
+  https://github.com/eppl-id/ai-disclosure-performance
+date: "June 2026"
+bibliography: references/5871.bib
+csl: references/apa.csl
+format:
+  typst:
+    toc: false
+    number-sections: true
+    margin:
+      x: 2.5cm
+      y: 2.5cm
+    fontsize: 11pt
+    bibliography-style: "apa"
+execute:
+  eval: true
+  echo: false
+  warning: false
+  message: false
+---
+
+```{python}
+#| label: setup
+import pandas as pd
+import numpy as np
+
+# Load output files produced by task all
+summary  = pd.read_csv("output/tables/summary_statistics.csv", index_col=0)
+results  = pd.read_csv("output/tables/regression_results.csv", index_col=0)
+
+# Clean regression table display: remove literal \n from CSV cells
+results_display = (
+    results.astype(str)
+    .replace(r"\\n", " ", regex=True)
+    .replace(r"\n", " ", regex=True)
+    .replace("nan", "")
+    .replace("NaN", "")
+)
+
+panel    = pd.read_parquet("data/processed/panel_with_vars.parquet")
+# Key numbers used inline throughout the note
+n_obs      = int(panel.shape[0])
+n_firms    = int(panel["gvkey"].nunique())
+n_countries= int(panel["loc"].nunique()) if "loc" in panel.columns else "N/A"
+roa_median = float(round(panel["roa"].median(), 3))
+roa_mean   = float(round(panel["roa"].mean(), 3))
+rd_pct     = float(round((panel["rd_intensity"] > 0).mean() * 100, 1))
+
+# Key regression coefficients from the result table
+def clean_coef(x):
+    return float(
+        str(x).split("\n")[0]
+        .replace("***", "")
+        .replace("**", "")
+        .replace("*", "")
+        .strip()
+    )
+
+b_rd  = round(clean_coef(results.loc["rd_intensity", "(2) TWFE"]), 3)
+b_ols = round(clean_coef(results.loc["rd_intensity", "(1) OLS"]), 3)
+
+if "rd_x_size" in results.index:
+    b_int = round(clean_coef(results.loc["rd_x_size", "(3) TWFE+H2"]), 3)
+else:
+    b_int = np.nan
+
+bias_pct = round(abs((b_ols - b_rd) / b_ols) * 100, 0) if b_ols != 0 else np.nan
+```
+
+# Introduction
+
+Innovation is a central driver of firm competitiveness. Firms invest in research and development (R&D) to generate knowledge, improve products, develop technologies and strengthen their long-term market position. From a resource-based view, differences in firm performance can be explained by differences in firm-specific resources and capabilities that are valuable, rare and difficult to imitate [@wernerfeltResourceBasedViewFirm1984; @barneyFirmResourcesSustained1991]. R&D is closely related to this argument because it can create knowledge assets and innovation capabilities that competitors cannot easily copy.
+
+At the same time, the effect of R&D on short-term accounting performance is not necessarily positive. R&D expenditure creates costs immediately, while the benefits of innovation are uncertain and often materialise only after a delay. This creates a tension between long-term capability building and current-period profitability. This tension is especially relevant for listed firms, because R&D expenditures can affect current accounting performance before innovation benefits materialise.
+
+Existing research provides strong theoretical reasons to expect R&D to matter for firm performance, but the short-run relationship remains empirically relevant. Firms with higher R&D intensity may build stronger innovation capabilities, but they may also report lower current-period return on assets if R&D costs are incurred before benefits materialise. Prior empirical research shows that R&D, patents and product innovation are connected to firm performance outcomes [@artzLongitudinalStudyImpact2010]. Other research also shows that R&D intensity and commercialisation orientation are relevant for financial performance [@linRDIntensityCommercialization2006]. Moreover, firm size may shape this relationship because larger firms can spread R&D costs across a broader asset base and may possess stronger complementary capabilities for commercialising innovation.
+
+This research note addresses this issue using a firm-year panel based on WRDS Compustat Global data for fiscal years 2015 to 2024. The analysis investigates whether R&D intensity influences return on assets and whether firm size moderates this relationship.
+
+> **Research question:** Does R&D intensity influence firm performance among listed firms?
+
+# Theoretical Background and Hypotheses
+
+## R&D Intensity and Firm Performance
+
+The resource-based view argues that firms differ in performance because they possess different bundles of resources and capabilities. Resources that are valuable, rare, difficult to imitate and difficult to substitute can become sources of sustained competitive advantage [@wernerfeltResourceBasedViewFirm1984; @barneyFirmResourcesSustained1991]. R&D investment fits this logic because it can create firm-specific knowledge, technological routines and innovation capabilities that competitors cannot easily copy.
+
+A central mechanism linking R&D to performance is absorptive capacity. Cohen and Levinthal argue that R&D does not only generate new knowledge internally, but also improves a firm's ability to identify, assimilate and exploit external knowledge [@cohenAbsorptiveCapacityNew1990]. In the long run, this can help firms improve products, processes and competitive positioning. Empirical evidence also suggests that R&D activity and innovation output are related to firm-level performance outcomes [@artzLongitudinalStudyImpact2010; @linRDIntensityCommercialization2006].
+
+However, R&D can also create a short-term accounting burden. R&D expenses are incurred immediately, while the benefits of innovation often materialise only after delay and uncertainty. This is especially relevant when performance is measured through return on assets. Therefore, although R&D may build long-term capabilities, higher R&D intensity can reduce current-period accounting performance.
+
+> **H1:** R&D intensity negatively affects current-period return on assets among listed firms.
+>
+> *Test: β(rd_intensity) < 0*
+
+## Firm Size as a Moderator
+
+The effect of R&D intensity on firm performance is unlikely to be identical across firms. Larger firms usually have broader resource bases, more specialised employees, more developed organisational routines and greater financial slack. From a resource-based perspective, these characteristics should make it easier to transform R&D investment into commercially useful outcomes [@wernerfeltResourceBasedViewFirm1984; @barneyFirmResourcesSustained1991].
+
+The absorptive capacity argument also suggests that larger firms may be better able to exploit R&D investments. Since absorptive capacity is cumulative and depends on prior knowledge, firms with more extensive knowledge bases and organisational structures may benefit more from R&D activities [@cohenAbsorptiveCapacityNew1990]. Empirical evidence further suggests that R&D investment and financial performance are connected, while firm-level conditions such as size, industry and leverage matter for this relationship [@ehieEffectRDInvestment2010a; @linRDIntensityCommercialization2006]. Therefore, firm size may weaken the negative short-term relationship between R&D intensity and return on assets. Larger firms can spread R&D costs across a broader asset base and may have better complementary capabilities to convert R&D into performance-relevant outcomes.
+
+> **H2:** Firm size positively moderates the relationship between R&D intensity and return on assets.
+>
+> *Test: β(rd_intensity × firm_size) > 0*
+
+# Data and Method
+
+## Sample
+
+The empirical analysis draws on annual firm-level data from the WRDS Compustat Global database, specifically the table `comp_global_daily.g_funda`. The raw dataset covers fiscal years 2015 to 2024. The cleaned panel is restricted to EUR-reporting firms, which improves the monetary comparability of accounting variables across the sample. The dataset is organised as a firm-year panel using `gvkey` as the firm identifier and `fyear` as the year identifier.
+
+The main sample filters applied in the cleaning process are the restriction to EUR-reporting firms, valid firm and year identifiers, and the construction of a consistent firm-year panel. Observations with missing values in the main variables are excluded when the regression dataset is created. Continuous variables used in the regression are treated to reduce the influence of extreme outliers.
+
+The resulting unbalanced panel comprises `{python} f"{n_obs:,}"` firm-year observations from `{python} f"{n_firms:,}"` unique firms across `{python} n_countries` countries. The panel is unbalanced because not every firm is observed in every fiscal year.
+
+## Variables
+
+The dependent variable is firm performance, measured as return on assets (ROA). ROA captures accounting performance relative to the asset base of the firm and is therefore suitable for comparing firms of different sizes. In this project, ROA is based on consolidated net income and total assets.
+
+The independent variable is R&D intensity. It measures R&D expenditure relative to total assets. Scaling R&D expenditure by total assets allows comparison across firms with different absolute size.
+
+Firm size is used as moderator and control variable. It is measured as the natural logarithm of total assets. Leverage is included as a financial control variable. Year effects capture common shocks across fiscal years, and firm fixed effects capture time-invariant differences between firms.
+
+| Variable | Field name(s) | Formula / meaning | Role |
+|---|---|---|---|
+| Return on assets | `nicon`, `at` | `nicon / at` | Dependent variable |
+| R&D intensity | `xrd`, `at` | `xrd / at` | Independent variable |
+| Firm size | `at` | `log(at)` | Moderator and control |
+| R&D × Size | `rd_intensity`, firm size | `rd_intensity × firm_size` | H2 interaction |
+| Leverage | `dltt`, `dlc`, `seq` | `(dltt + dlc) / seq` | Control |
+| Year | `fyear` | Fiscal year | Year fixed effects |
+| Firm | `gvkey` | Firm identifier | Firm fixed effects |
+
+: Variable definitions. Source: WRDS Compustat Global.
+
+To reduce the influence of extreme observations, continuous variables are winsorized before the final regression analysis. This is common in firm-level accounting data, where ratios such as ROA or R&D intensity can be strongly affected by very small denominators or exceptional firm-year observations.
+
+## Estimation Strategy
+
+The main empirical model estimates the relationship between R&D intensity and ROA using panel regressions. The baseline two-way fixed effects model can be written as:
+
+$$
+ROA_{it} = \beta_1 RD\_Intensity_{it} + \gamma X_{it} + \mu_i + \lambda_t + \varepsilon_{it}
+$$
+
+where \(ROA_{it}\) is firm performance for firm \(i\) in year \(t\), \(RD\_Intensity_{it}\) is R&D expenditure scaled by total assets, \(X_{it}\) is a vector of control variables, \(\mu_i\) captures firm fixed effects and \(\lambda_t\) captures year fixed effects.
+
+Firm fixed effects account for time-invariant differences between firms, such as business model, country background, industry characteristics or managerial orientation. Year fixed effects account for macroeconomic shocks that affect all firms in a given year. Standard errors are clustered at the firm level to account for repeated observations of the same firm over time [@petersenEstimatingStandardErrors2009].
+
+To test H2, the model includes an interaction between R&D intensity and firm size:
+
+$$
+ROA_{it} = \beta_1 RD\_Intensity_{it} + \beta_2 (RD\_Intensity_{it} \times FirmSize_{it}) + \gamma X_{it} + \mu_i + \lambda_t + \varepsilon_{it}
+$$
+
+A positive and statistically significant interaction coefficient would indicate that larger firms experience a weaker negative relationship between R&D intensity and current-period ROA.
+
+# Results
+
+## Descriptive Statistics
+
+```{python}
+#| label: tbl-summary
+#| tbl-cap: "Descriptive statistics."
+
+summary.round(3)
+```
+
+Table 1 presents descriptive statistics for the main research variables. The median ROA is `{python} roa_median`, while the mean ROA is `{python} roa_mean`. The difference between the mean and median indicates that firm performance is skewed, which is common in firm-level panel data. R&D intensity is also highly skewed, and only `{python} rd_pct`% of firm-years report positive R&D expenditure.
+
+![Main relationship between R&D intensity and firm performance.](output/figures/main_relationship.png){width=90%}
+
+![Correlation matrix of research variables.](output/figures/correlation_matrix.png){width=70%}
+
+## Regression Results
+
+```{python}
+#| label: tbl-regression
+#| tbl-cap: "Regression results. * p<0.10, ** p<0.05, *** p<0.01."
+
+results_display[["(1) OLS", "(2) TWFE", "(3) TWFE+H2"]]
+```
+
+Table 2 reports the regression results. The coefficient of R&D intensity in the two-way fixed effects model is `{python} b_rd`. This coefficient is negative, which is consistent with H1. The result suggests that, within the same firm, years with higher R&D intensity are associated with lower current-period ROA.
+
+The OLS coefficient is `{python} b_ols`. Comparing OLS and fixed effects shows that the estimated R&D effect changes once unobserved firm-specific heterogeneity is controlled for. The difference between the OLS and TWFE estimate is approximately `{python} int(bias_pct)`%, which illustrates why panel methods are useful in this setting.
+
+The interaction coefficient between R&D intensity and firm size is `{python} b_int`. The coefficient is positive and statistically significant in Model 3. This indicates that the negative short-term effect of R&D intensity becomes weaker for larger firms. Therefore, H2 is supported.
+
+# Discussion and Conclusion
+
+The findings suggest that R&D intensity is negatively associated with current-period accounting performance among listed firms. This result should not be interpreted as evidence that R&D destroys value. Rather, it reflects the short-term accounting burden of R&D investment: costs occur immediately, while the benefits of innovation often appear only later. This interpretation is consistent with the resource-based view and the absorptive capacity argument, which emphasise the long-term strategic value of knowledge and innovation capabilities [@wernerfeltResourceBasedViewFirm1984; @cohenAbsorptiveCapacityNew1990].
+
+The moderating role of firm size is also supported by the results. The positive and statistically significant interaction term suggests that larger firms are better able to absorb the short-term accounting burden of R&D investment. This is consistent with the resource-based view and the absorptive capacity argument, because larger firms may possess broader resource bases and stronger complementary capabilities for commercialising R&D.
+
+This research note has two main limitations. First, the analysis focuses on current-period ROA and therefore captures short-term accounting performance rather than long-term value creation. Future research could include lagged R&D intensity to investigate delayed performance effects. Second, the sample is based on listed firms in Compustat Global and is restricted to EUR-reporting firms, which may not fully represent the broader population of private firms or firms reporting in other currencies.
+
+Overall, the research question can be answered as follows: R&D intensity negatively influences current-period ROA among listed firms. At the same time, firm size moderates this relationship: the positive and statistically significant interaction term indicates that larger firms experience a weaker negative short-term R&D-performance relationship. These findings should be interpreted in light of the short-term accounting burden of R&D and the panel-data structure of the analysis.
+
+# References
+
+::: {#refs}
+:::

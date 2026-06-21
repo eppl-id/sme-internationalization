@@ -4,6 +4,7 @@ data/processed/
 *.parquet
 .env
 references/*.pdf
+research_note.pdf
 __pycache__/
 *.pyc
 *.log

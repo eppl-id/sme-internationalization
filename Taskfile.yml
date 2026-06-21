@@ -10,5 +10,25 @@ tasks:
     cmds:
       - python code/02_clean.py
 
-  all:
+  descriptives:
+    desc: "Summary statistics and figures"
     deps: [clean]
+    cmds:
+      - python code/03_descriptives.py
+
+  regression:
+    desc: "Panel fixed-effects regressions"
+    deps: [descriptives]
+    cmds:
+      - python code/04_regression.py
+
+  render:
+    desc: "Render research_note.qmd to PDF via Quarto (Typst)"
+    cmds:
+      - quarto render research_note.qmd
+
+  all:
+    desc: "Full pipeline — analysis + PDF"
+    deps: [regression]
+    cmds:
+      - quarto render research_note.qmd

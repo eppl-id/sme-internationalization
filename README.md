@@ -68,9 +68,12 @@ H1: R&D intensity is positively associated with firm performance.
 
 | Reference | Research Context | Key Concept | Relevance for This Project |
 |---|---|---|---|
-| Mishra et al. (2022) | AI focus in corporate filings and firm performance | AI keyword frequency, firm performance | Serves as one of the main anchor studies for measuring AI-related disclosure using text-based indicators. |
-| Giordino et al. (2026) | AI-related disclosure in European firms | AI disclosure, ROA, Tobin's Q, ESG | Provides a closely related European reference point and helps define possible dependent variables. |
-| Denicolai et al. (2021) | Artificial intelligence, firm capabilities and internationalisation | AI readiness, capabilities, internationalisation | Supports the theoretical argument that AI-related capabilities can influence firm-level outcomes. |
-| Alduais (2024) | Narrative disclosure and textual analysis in corporate reporting | Disclosure quality, business reports, text analysis | Helps justify the use of annual reports as a data source for measuring AI-related disclosure. |
-| Ahmed et al. (2025) | Textual characteristics in corporate reporting | Tone, readability, disclosure quality | Relevant for possible extensions beyond simple AI keyword counts. |
-
+| Wernerfelt (1984) | Resource-based view of the firm | Firm resources and competitive advantage | Provides the theoretical foundation for treating R&D as a strategic firm-specific resource. |
+| Barney (1991) | Resource-based view and sustained competitive advantage | Valuable, rare, inimitable and non-substitutable resources | Supports the argument that R&D-related knowledge assets can contribute to competitive advantage and firm performance. |
+| Cohen and Levinthal (1990) | Innovation, learning and absorptive capacity | Absorptive capacity, R&D, knowledge assimilation | Explains why R&D investment can build firm capabilities and improve the ability to exploit external knowledge. |
+| Artz et al. (2010) | R&D, patents, product innovation and firm performance | R&D investment, innovation output, firm performance | Provides direct empirical evidence on the longitudinal relationship between R&D activity and performance outcomes. |
+| Lin et al. (2006) | R&D intensity and financial performance | R&D intensity, commercialization orientation, financial performance | Closely matches the project’s independent variable and performance outcome logic. |
+| Ehie and Olibe (2010) | R&D investment and firm value | R&D investment, firm value, industry differences | Supports the empirical link between R&D spending and firm-level financial outcomes. |
+| Wooldridge (2010) | Econometric methods for panel data | Fixed effects, panel data estimation | Justifies the use of panel-data methods and fixed effects. |
+| Petersen (2009) | Finance panel data methodology | Clustered standard errors | Justifies clustering standard errors at the firm level in firm-year panel data. |
+| Tukey (1977) | Exploratory data analysis | Outliers, robust data treatment | Provides a methodological basis for outlier handling and winsorizing. |
